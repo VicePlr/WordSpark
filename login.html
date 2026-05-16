@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WordSpark — Study Smarter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link rel="stylesheet" href="src/styles/styles.css?v=20260514-03">
+</head>
+
+<body class="login-page">
+  <div id="ambient-stars">
+    <div class="ambient-star star-1"></div>
+    <div class="ambient-star star-2"></div>
+    <div class="ambient-star star-3"></div>
+    <div class="ambient-star star-4"></div>
+    <div class="ambient-star star-5"></div>
+  </div>
+  <div id="ambient-clouds">
+    <div class="cloud-base"></div>
+    <div class="css-cloud c1"></div>
+    <div class="css-cloud c2"></div>
+    <div class="css-cloud c3"></div>
+    <div class="css-cloud c4"></div>
+  </div>
+  <div id="app">
+    <header>
+      <div class="logo" onclick="goHome()" title="Home">Word<span>Spark</span></div>
+      
+      <div class="theme-switch" onclick="toggleLoginTheme()" title="Toggle Theme">
+        <div class="theme-switch-icons">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </div>
+        <div class="theme-switch-handle"></div>
+      </div>
+
+      <div class="header-actions">
+        <div class="settings-menu" id="settings-menu">
+          <button class="settings-toggle" type="button" onclick="toggleSettingsMenu(event)" aria-label="Settings"
+            title="Settings">&#9881;</button>
+          <div class="settings-popover">
+            <div class="settings-title" data-i18n="settingsTitle">Settings</div>
+
+            <div class="settings-section">
+              <label class="settings-label" for="ui-language" data-i18n="languageSetting">Language</label>
+              <select class="quiz-select language-select" id="ui-language" onchange="setUiLanguage(this.value)"
+                aria-label="Language">
+                <option value="en">EN</option>
+                <option value="vi">VI</option>
+              </select>
+            </div>
+
+            <div class="settings-section">
+              <label class="settings-label" for="settings-theme" data-i18n="themeSetting">Theme</label>
+              <select class="quiz-select" id="settings-theme" onchange="updateAppSetting('theme', this.value)">
+                <option value="dark" data-i18n="darkTheme">Dark</option>
+                <option value="light" data-i18n="lightTheme">Light</option>
+              </select>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title" data-i18n="quizDefaults">Quiz Defaults</div>
+              <div class="settings-grid">
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-direction" data-i18n="prompt">Prompt</label>
+                  <select class="quiz-select" id="settings-quiz-direction"
+                    onchange="updateAppSetting('quizDirection', this.value)">
+                    <option value="term2def" data-i18n="termToDef">Term &#8594; Definition</option>
+                    <option value="def2term" data-i18n="defToTerm">Definition &#8594; Term</option>
+                    <option value="random" data-i18n="randomPrompt">Random</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-mode" data-i18n="mode">Mode</label>
+                  <select class="quiz-select" id="settings-quiz-mode"
+                    onchange="updateAppSetting('quizMode', this.value)">
+                    <option value="choice" data-i18n="multipleChoice">Multiple choice</option>
+                    <option value="write" data-i18n="writeAnswer">Write answer</option>
+                    <option value="flashcard" data-i18n="flashcardMode">Flashcard</option>
+                    <option value="mixed" data-i18n="mixedMode">Mixed</option>
+                  </select>
+                </div>
+                <div class="settings-field" id="settings-quiz-choices-field">
+                  <label class="settings-label" for="settings-quiz-choices" data-i18n="choices">Choices</label>
+                  <select class="quiz-select" id="settings-quiz-choices"
+                    onchange="updateAppSetting('quizChoices', this.value)">
+                    <option value="2" data-i18n="twoChoices">2 choices</option>
+                    <option value="3" data-i18n="threeChoices">3 choices</option>
+                    <option value="4" data-i18n="fourChoices">4 choices</option>
+                    <option value="6" data-i18n="sixChoices">6 choices</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-auto-next" data-i18n="next">Next</label>
+                  <select class="quiz-select" id="settings-quiz-auto-next"
+                    onchange="updateAppSetting('quizAutoNext', this.value)">
+                    <option value="on" data-i18n="autoNext">Auto next</option>
+                    <option value="off" data-i18n="manualNext">Manual next</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-shuffle" data-i18n="order">Order</label>
+                  <select class="quiz-select" id="settings-quiz-shuffle"
+                    onchange="updateAppSetting('quizShuffle', this.value)">
+                    <option value="on" data-i18n="shuffle">Shuffle</option>
+                    <option value="off" data-i18n="setOrder">Set order</option>
+                  </select>
+                </div>
+                <div class="settings-field" id="settings-quiz-shuffle-answers-field">
+                  <label class="settings-label" for="settings-quiz-shuffle-answers" data-i18n="shuffleAnswers">Shuffle
+                    answers</label>
+                  <select class="quiz-select" id="settings-quiz-shuffle-answers"
+                    onchange="updateAppSetting('quizShuffleAnswers', this.value)">
+                    <option value="on" data-i18n="on">On</option>
+                    <option value="off" data-i18n="off">Off</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-answer-position" data-i18n="answers">Answers</label>
+                  <select class="quiz-select" id="settings-quiz-answer-position"
+                    onchange="updateAppSetting('quizAnswerPosition', this.value)">
+                    <option value="bottom" data-i18n="bottomPosition">Bottom</option>
+                    <option value="inline" data-i18n="inlinePosition">Inline</option>
+                    <option value="after" data-i18n="afterSubmitPosition">After submit</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title" data-i18n="voiceDefaults">Voice Defaults</div>
+              <div class="settings-grid">
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-term-lang" data-i18n="termVoice">Term voice</label>
+                  <select class="quiz-select" id="settings-term-lang"
+                    onchange="updateAppSetting('termLang', this.value)">
+                    <option value="auto">Auto detect</option>
+                    <option value="ja">Japanese</option>
+                    <option value="vi">Vietnamese</option>
+                    <option value="en">English</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh-CN">Chinese</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="es">Spanish</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-def-lang" data-i18n="definitionVoice">Definition
+                    voice</label>
+                  <select class="quiz-select" id="settings-def-lang" onchange="updateAppSetting('defLang', this.value)">
+                    <option value="auto">Auto detect</option>
+                    <option value="ja">Japanese</option>
+                    <option value="vi">Vietnamese</option>
+                    <option value="en">English</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh-CN">Chinese</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="es">Spanish</option>
+                  </select>
+                </div>
+                <div class="settings-field">
+                  <label class="settings-label" for="settings-quiz-auto-voice" data-i18n="autoplay">Autoplay</label>
+                  <select class="quiz-select" id="settings-quiz-auto-voice"
+                    onchange="updateAppSetting('quizAutoVoice', this.value)">
+                    <option value="off" data-i18n="manualPlay">Manual play</option>
+                    <option value="prompt" data-i18n="autoPlayPrompt">Auto play prompt</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title" data-i18n="dataSetting">Data</div>
+              <div class="settings-actions">
+                <button class="btn btn-ghost btn-sm settings-action" onclick="runSettingsDataAction('importSet')"
+                  data-i18n="importSet">Import Set</button>
+                <button class="btn btn-ghost btn-sm settings-action" onclick="runSettingsDataAction('exportAll')"
+                  data-i18n="exportAll">Export All</button>
+                <button class="btn btn-ghost btn-sm settings-action" onclick="runSettingsDataAction('importAll')"
+                  data-i18n="importAll">Import All</button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title" data-i18n="aboutSetting">About</div>
+              <div class="settings-about">
+                <div><strong>WordSpark</strong></div>
+                <div><span data-i18n="ownerSetting">Owner</span>: <strong>Ho&#224;ng Tr&#7885;ng Hi&#7871;u</strong> /
+                  <strong>Vice</strong>
+                </div>
+                <div><span data-i18n="versionSetting">Version</span>: 1.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="badge" id="header-badge">All Sets</div>
+        <div class="user-menu" id="user-menu" style="display:none">
+          <span class="sync-status" id="sync-status">✓ Synced</span>
+          <span class="user-email" id="user-email"></span>
+          <button class="btn btn-ghost btn-sm" onclick="openLogoutPage()" id="btn-logout">Logout</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-login" onclick="openLoginPage()"
+          style="display:none">Login</button>
+        <button class="btn btn-ghost btn-sm" id="btn-logout-home" onclick="openLogoutPage()"
+          style="display:none">Logout</button>
+      </div>
+    </header>
+
+    <!-- AUTH PAGE -->
+    <div class="page visible" id="page-auth">
+      <div class="auth-page">
+        <div class="login-ambient" aria-hidden="true">
+          <svg class="ambient-wave-field" viewBox="0 0 1440 900" preserveAspectRatio="none">
+            <path class="ambient-wave-path wave-path-1" d="M-120 280 C160 160 360 240 600 210 C840 180 980 92 1560 130">
+              <animate attributeName="d" dur="5.8s" repeatCount="indefinite" values="M-120 280 C160 160 360 240 600 210 C840 180 980 92 1560 130;
+                          M-120 260 C150 210 360 130 610 190 C850 250 1010 72 1560 168;
+                          M-120 310 C180 120 370 290 600 230 C830 150 1020 160 1560 112;
+                          M-120 280 C160 160 360 240 600 210 C840 180 980 92 1560 130" />
+            </path>
+            <path class="ambient-wave-path wave-path-2"
+              d="M-120 360 C160 330 360 260 620 300 C900 344 1110 262 1560 278">
+              <animate attributeName="d" dur="7.2s" repeatCount="indefinite" values="M-120 360 C160 330 360 260 620 300 C900 344 1110 262 1560 278;
+                          M-120 390 C160 250 390 330 620 282 C910 225 1120 350 1560 248;
+                          M-120 330 C140 390 380 230 620 318 C890 400 1120 225 1560 310;
+                          M-120 360 C160 330 360 260 620 300 C900 344 1110 262 1560 278" />
+            </path>
+            <path class="ambient-wave-path wave-path-3"
+              d="M-120 520 C170 450 360 510 620 560 C900 620 1120 520 1560 610">
+              <animate attributeName="d" dur="6.6s" repeatCount="indefinite" values="M-120 520 C170 450 360 510 620 560 C900 620 1120 520 1560 610;
+                          M-120 560 C180 410 410 560 630 520 C900 470 1130 650 1560 568;
+                          M-120 490 C170 560 350 470 620 585 C900 675 1120 480 1560 640;
+                          M-120 520 C170 450 360 510 620 560 C900 620 1120 520 1560 610" />
+            </path>
+            <path class="ambient-wave-path wave-path-4"
+              d="M-120 650 C180 680 400 590 660 640 C940 692 1160 720 1560 760">
+              <animate attributeName="d" dur="8s" repeatCount="indefinite" values="M-120 650 C180 680 400 590 660 640 C940 692 1160 720 1560 760;
+                          M-120 690 C170 610 420 710 660 612 C950 520 1170 790 1560 728;
+                          M-120 620 C190 720 390 560 660 668 C930 760 1180 650 1560 790;
+                          M-120 650 C180 680 400 590 660 640 C940 692 1160 720 1560 760" />
+            </path>
+          </svg>
+        </div>
+        <div class="auth-card">
+          <div class="auth-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+          </div>
+          <div class="auth-title" id="auth-title">Welcome back</div>
+          <div class="auth-subtitle" id="auth-subtitle">Enter your credentials to access your account</div>
+          <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+            <button class="auth-mode-tab active" id="auth-tab-login" type="button" data-auth-mode="login"
+              onclick="setAuthMode('login')">Sign In</button>
+            <button class="auth-mode-tab" id="auth-tab-register" type="button" data-auth-mode="register"
+              onclick="setAuthMode('register')">Sign Up</button>
+          </div>
+          <div class="auth-error" id="auth-error"></div>
+          <form class="auth-form" id="auth-form">
+            <div class="auth-field">
+              <label for="auth-email">Email</label>
+              <input class="auth-input" id="auth-email" type="email" placeholder="name@company.com"
+                autocomplete="email">
+            </div>
+            <div class="auth-field">
+              <span class="auth-field-head">
+                <label for="auth-password">Password</label>
+                <button class="auth-forgot" type="button" tabindex="-1">Forgot password?</button>
+              </span>
+              <input class="auth-input" id="auth-password" type="password" placeholder="••••••••"
+                autocomplete="current-password">
+            </div>
+            <button class="auth-btn" id="auth-submit" type="submit" data-auth-submit="true">Sign In</button>
+          </form>
+          <div class="auth-divider">Or continue with</div>
+          <div class="auth-social">
+            <button class="auth-social-btn" type="button" data-auth-provider="google">
+              <span class="auth-provider-icon google-icon">G</span>
+              <span data-i18n="signInGoogle">Google</span>
+            </button>
+          </div>
+          <div class="auth-toggle">
+            <span id="auth-toggle-text">Don't have an account?</span>
+            <button type="button" id="auth-toggle-link" onclick="toggleAuthMode()">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="src/app/standalone.js?v=20260513-09"></script>
+
+    <!-- HOME: ALL SETS -->
+    <div class="page" id="page-home">
+      <div class="sets-toolbar">
+        <h2 data-i18n="mySets">My Sets</h2>
+      </div>
+      <div class="home-menu">
+        <button class="btn home-menu-btn" onclick="openFolderModal()">
+          <span class="home-menu-icon">📁</span>
+          <span class="home-menu-label" data-i18n="createFolderMenu">Create folder</span>
+          <span class="home-menu-sub" data-i18n="createFolderMenuSub">Group related sets together.</span>
+        </button>
+        <button class="btn home-menu-btn" onclick="openNewSetModal()">
+          <span class="home-menu-icon">📘</span>
+          <span class="home-menu-label" data-i18n="createSetMenu">Create set</span>
+          <span class="home-menu-sub" data-i18n="createSetMenuSub">Build a vocabulary set.</span>
+        </button>
+        <button class="btn home-menu-btn" onclick="openQuizLauncher()">
+          <span class="home-menu-icon">🎯</span>
+          <span class="home-menu-label" data-i18n="quizMenu">Quiz</span>
+          <span class="home-menu-sub" data-i18n="quizMenuSub">Pick a set and start practice.</span>
+        </button>
+      </div>
+      <div class="search-sort-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="home-search" type="text" placeholder="Search folders and sets..."
+            data-i18n-placeholder="searchPlaceholder" oninput="renderGrid()">
+        </div>
+        <select class="sort-select" id="home-sort" onchange="renderGrid()">
+          <option value="newest" data-i18n="sortNewest">Newest first</option>
+          <option value="oldest" data-i18n="sortOldest">Oldest first</option>
+          <option value="az" data-i18n="sortAZ">A → Z</option>
+          <option value="za" data-i18n="sortZA">Z → A</option>
+          <option value="most" data-i18n="sortMost">Most terms</option>
+        </select>
+      </div>
+      <input type="file" id="set-import-file" accept="application/json,.json" style="display:none"
+        onchange="importSetFile(event)">
+      <input type="file" id="all-sets-import-file" accept="application/json,.json" style="display:none"
+        onchange="importAllSetsFile(event)">
+      <div class="folder-trail" id="folder-trail"></div>
+      <div class="folder-tools" id="folder-tools"></div>
+      <div class="sets-grid" id="sets-grid"></div>
+    </div>
+
+    <!-- SET DETAIL -->
+    <div class="page" id="page-set">
+      <div class="breadcrumb">
+        <span class="breadcrumb-link" onclick="goHome()" data-i18n="backAllSets">← All Sets</span>
+        <span class="breadcrumb-sep">/</span>
+        <span id="bc-name"></span>
+      </div>
+      <div class="nav">
+        <button class="active" onclick="showTab('library')" id="tab-library" data-i18n="termsTab">📚 Terms</button>
+        <button onclick="showTab('quiz')" id="tab-quiz" data-i18n="quizTab">🎯 Quiz</button>
+      </div>
+
+      <!-- TERMS TAB -->
+      <div id="tc-library">
+        <div class="lib-header">
+          <div>
+            <div class="lib-title" id="lib-title"></div>
+            <div class="lib-meta" id="lib-meta"></div>
+          </div>
+          <div class="lib-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openRenameModal()" data-i18n="rename">✏ Rename</button>
+            <button class="btn btn-ghost btn-sm" onclick="openAddModal('import')" data-i18n="bulkImport">⬆ Bulk
+              Import</button>
+            <button class="btn btn-ghost btn-sm" onclick="openCurrentSetImport()" data-i18n="importFile">Import
+              File</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportSet()" data-i18n="export">Export</button>
+            <button class="btn btn-primary btn-sm" onclick="openAddModal('single')" data-i18n="addTermPlus">+ Add
+              Term</button>
+          </div>
+        </div>
+        <input type="file" id="current-set-import-file" accept="application/json,.json" style="display:none"
+          onchange="importIntoCurrentSet(event)">
+        <div class="cards-list" id="cards-list"></div>
+      </div>
+
+      <!-- QUIZ TAB -->
+      <div id="tc-quiz" style="display:none">
+        <div class="quiz-controls" id="quiz-controls">
+          <div class="quiz-settings-bar">
+            <div class="quiz-settings-title" data-i18n="quizSettings">Quiz Settings</div>
+            <button class="btn btn-ghost btn-sm" id="quiz-settings-toggle" onclick="toggleQuizSettings()"
+              data-i18n="hideSettings">Hide settings</button>
+          </div>
+          <div class="quiz-settings-panel" id="quiz-settings-panel">
+            <div class="ctrl-row">
+              <div class="ctrl-group">
+                <label data-i18n="prompt">Prompt</label>
+                <select class="quiz-select" id="quiz-direction">
+                  <option value="term2def" data-i18n="termToDef">Term → Definition</option>
+                  <option value="def2term" data-i18n="defToTerm">Definition → Term</option>
+                  <option value="random" data-i18n="randomPrompt">Random</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label data-i18n="mode">Mode</label>
+                <select class="quiz-select" id="quiz-mode" onchange="updateQuizModeControls()">
+                  <option value="choice" selected data-i18n="multipleChoice">Multiple choice</option>
+                  <option value="write" data-i18n="writeAnswer">Write answer</option>
+                  <option value="flashcard" data-i18n="flashcardMode">Flashcard</option>
+                  <option value="mixed" data-i18n="mixedMode">Mixed</option>
+                </select>
+              </div>
+              <div class="ctrl-group" id="quiz-choices-field">
+                <label data-i18n="choices">Choices</label>
+                <select class="quiz-select" id="quiz-choices">
+                  <option value="2" data-i18n="twoChoices">2 choices</option>
+                  <option value="3" data-i18n="threeChoices">3 choices</option>
+                  <option value="4" selected data-i18n="fourChoices">4 choices</option>
+                  <option value="6" data-i18n="sixChoices">6 choices</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label data-i18n="next">Next</label>
+                <select class="quiz-select" id="quiz-auto-next">
+                  <option value="on" selected data-i18n="autoNext">Auto next</option>
+                  <option value="off" data-i18n="manualNext">Manual next</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label data-i18n="order">Order</label>
+                <select class="quiz-select" id="quiz-shuffle">
+                  <option value="on" selected data-i18n="shuffle">Shuffle</option>
+                  <option value="off" data-i18n="setOrder">Set order</option>
+                </select>
+              </div>
+              <div class="ctrl-group" id="quiz-shuffle-answers-field">
+                <label data-i18n="shuffleAnswers">Shuffle answers</label>
+                <select class="quiz-select" id="quiz-shuffle-answers">
+                  <option value="on" selected data-i18n="on">On</option>
+                  <option value="off" data-i18n="off">Off</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label data-i18n="answers">Answers</label>
+                <select class="quiz-select" id="quiz-answer-position">
+                  <option value="bottom" selected data-i18n="bottomPosition">Bottom</option>
+                  <option value="inline" data-i18n="inlinePosition">Inline</option>
+                  <option value="after" data-i18n="afterSubmitPosition">After submit</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label data-i18n="voice">Voice</label>
+                <select class="quiz-select" id="quiz-auto-voice">
+                  <option value="off" selected data-i18n="manualPlay">Manual play</option>
+                  <option value="prompt" data-i18n="autoPlayPrompt">Auto play prompt</option>
+                </select>
+              </div>
+            </div>
+            <div class="quiz-start-row"><button class="btn btn-primary" onclick="startQuiz()"
+                data-i18n="startQuizArrow">Start Quiz →</button></div>
+          </div>
+        </div>
+        <div id="quiz-area">
+          <div class="empty">
+            <div class="empty-icon">🎯</div>
+            <div class="empty-title" data-i18n="readyQuiz">Ready to quiz?</div>
+            <div class="empty-sub" data-i18n="readyQuizSub">Add at least 2 terms, then hit Start Quiz.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="ownership-strip" aria-label="Ownership notice">
+      <div class="ownership-kicker" data-i18n="ownershipKicker">Exclusive</div>
+      <div><span data-i18n="ownershipLead">This software is exclusively owned by </span><span
+          class="ownership-owner">Ho&#224;ng Tr&#7885;ng Hi&#7871;u</span><span data-i18n="ownershipAlias">, alias
+        </span><span class="ownership-owner">Vice</span>.</div>
+      <div>&copy; 2026 Ho&#224;ng Tr&#7885;ng Hi&#7871;u. <span data-i18n="ownershipRights">All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: NEW / RENAME SET -->
+  <div class="modal-backdrop" id="modal-set">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-set-title">New Set</div>
+        <button class="close-btn" onclick="closeModal('set')">✕</button>
+      </div>
+      <label class="form-label" data-i18n="setName">Set name</label>
+      <input class="form-input" id="set-name-input" placeholder="e.g. Spanish Verbs"
+        data-i18n-placeholder="setNamePlaceholder" style="width:100%;margin-bottom:1.25rem">
+      <label class="form-label" data-i18n="folder">Folder</label>
+      <select class="quiz-select" id="set-folder" style="margin-bottom:1.25rem"></select>
+      <div class="ctrl-row" style="margin:0 0 1.25rem">
+        <div class="ctrl-group">
+          <label data-i18n="termVoice">Term voice</label>
+          <select class="quiz-select" id="set-term-lang">
+            <option value="auto">Auto detect</option>
+            <option value="ja" selected>Japanese</option>
+            <option value="vi">Vietnamese</option>
+            <option value="en">English</option>
+            <option value="ko">Korean</option>
+            <option value="zh-CN">Chinese</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="es">Spanish</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label data-i18n="definitionVoice">Definition voice</label>
+          <select class="quiz-select" id="set-def-lang">
+            <option value="auto">Auto detect</option>
+            <option value="ja">Japanese</option>
+            <option value="vi" selected>Vietnamese</option>
+            <option value="en">English</option>
+            <option value="ko">Korean</option>
+            <option value="zh-CN">Chinese</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="es">Spanish</option>
+          </select>
+        </div>
+      </div>
+      <label class="form-label" data-i18n="color">Color</label>
+      <div class="color-picker">
+        <div class="color-swatch sc-purple selected" data-color="purple" onclick="pickColor('purple')">📘</div>
+        <div class="color-swatch sc-teal" data-color="teal" onclick="pickColor('teal')">🌿</div>
+        <div class="color-swatch sc-amber" data-color="amber" onclick="pickColor('amber')">🌟</div>
+        <div class="color-swatch sc-red" data-color="red" onclick="pickColor('red')">🔥</div>
+        <div class="color-swatch sc-blue" data-color="blue" onclick="pickColor('blue')">💧</div>
+        <div class="color-swatch sc-pink" data-color="pink" onclick="pickColor('pink')">🌸</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:0.5rem">
+        <button class="btn btn-primary" id="modal-set-btn" onclick="saveSet()">Create Set</button>
+        <button class="btn btn-ghost" onclick="closeModal('set')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW FOLDER -->
+  <div class="modal-backdrop" id="modal-folder">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="newFolder">New Folder</div>
+        <button class="close-btn" onclick="closeModal('folder')">×</button>
+      </div>
+      <label class="form-label" data-i18n="folderName">Folder name</label>
+      <input class="form-input" id="folder-name-input" placeholder="e.g. Japanese N5"
+        data-i18n-placeholder="folderNamePlaceholder" style="width:100%;margin-bottom:1.25rem">
+      <div style="display:flex;gap:10px;margin-top:0.5rem">
+        <button class="btn btn-primary" onclick="saveFolder()" data-i18n="createFolder">Create Folder</button>
+        <button class="btn btn-ghost" onclick="closeModal('folder')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD EXISTING SETS TO FOLDER -->
+  <div class="modal-backdrop" id="modal-folder-sets">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="addSetsToFolder">Add sets to folder</div>
+        <button class="close-btn" onclick="closeModal('folder-sets')">×</button>
+      </div>
+      <div class="cards-list" id="folder-set-list" style="margin-bottom:1.25rem"></div>
+      <div style="display:flex;gap:10px;margin-top:0.5rem">
+        <button class="btn btn-primary" onclick="saveSetsToFolder()" data-i18n="addSelected">Add Selected</button>
+        <button class="btn btn-ghost" onclick="closeModal('folder-sets')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUIZ LAUNCHER -->
+  <div class="modal-backdrop" id="modal-quiz-launcher">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="startQuiz">Start Quiz</div>
+        <button class="close-btn" onclick="closeModal('quiz-launcher')">×</button>
+      </div>
+      <label class="form-label" data-i18n="chooseSet">Choose set</label>
+      <div class="search-wrap" style="margin-bottom:10px">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="quiz-launch-search" type="text" placeholder="Search sets..."
+          data-i18n-placeholder="searchSetsPlaceholder" oninput="filterQuizLaunchSets()">
+      </div>
+      <select class="quiz-select" id="quiz-launch-set" style="margin-bottom:1.25rem" size="6"></select>
+      <div style="display:flex;gap:10px;margin-top:0.5rem">
+        <button class="btn btn-primary" onclick="launchQuizFromHome()" data-i18n="startQuiz">Start Quiz</button>
+        <button class="btn btn-ghost" onclick="closeModal('quiz-launcher')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD TERM -->
+  <div class="modal-backdrop" id="modal-add">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="addVocabulary">Add Vocabulary</div>
+        <button class="close-btn" onclick="closeModal('add')">✕</button>
+      </div>
+      <div class="mtabs">
+        <button class="mtab active" onclick="switchMTab('single')" data-i18n="singleTerm">Single Term</button>
+        <button class="mtab" onclick="switchMTab('import')" data-i18n="bulkImportPlain">Bulk Import</button>
+      </div>
+      <div class="mtab-panel active" id="mtab-single">
+        <div class="ctrl-row" style="margin:0 0 10px">
+          <div class="ctrl-group">
+            <label data-i18n="translateFrom">Translate from</label>
+            <select class="quiz-select" id="translate-source" onchange="scheduleAutoTranslate()">
+              <option value="auto">Detect language</option>
+              <option value="ja-Latn" selected>Japanese Romaji</option>
+              <option value="ja">Japanese</option>
+              <option value="vi">Vietnamese</option>
+              <option value="en">English</option>
+              <option value="ko">Korean</option>
+              <option value="zh-CN">Chinese (Simplified)</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label data-i18n="translateTo">Translate to</label>
+            <select class="quiz-select" id="translate-target" onchange="scheduleAutoTranslate()">
+              <option value="vi" selected>Vietnamese</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh-CN">Chinese (Simplified)</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label data-i18n="autoTranslate">Auto translate</label>
+            <label class="radio-row" style="height:43px"><input type="checkbox" id="translate-auto" checked
+                onchange="scheduleAutoTranslate()"><span data-i18n="fillDefinition">Fill definition from
+                term</span></label>
+          </div>
+        </div>
+        <div class="form-row">
+          <input class="form-input" id="input-term" placeholder="Term (e.g. ephemeral)"
+            data-i18n-placeholder="termPlaceholder" oninput="scheduleAutoTranslate()">
+          <input class="form-input" id="input-def" placeholder="Definition" data-i18n-placeholder="definition">
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="addSingleTerm()" data-i18n="addTerm">Add Term</button>
+          <button class="btn" onclick="translateTermNow(true)" data-i18n="translate">Translate</button>
+          <span id="translate-status" style="font-size:12px;color:var(--text2)"></span>
+        </div>
+      </div>
+      <div class="mtab-panel" id="mtab-import">
+        <div class="import-area">
+          <div class="import-hint" data-i18n="pasteHint">Paste from Word, Excel, Google Docs, etc.</div>
+          <textarea id="import-text" placeholder="Word 1&#9;Definition 1&#10;Word 2&#9;Definition 2"
+            data-i18n-placeholder="importPlaceholder" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="separator-row">
+          <div class="sep-group">
+            <div class="sep-label" data-i18n="betweenTermDef">Between Term and Definition</div>
+            <div class="radio-group">
+              <label class="radio-row"><input type="radio" name="sep-td" value="tab" checked
+                  onchange="updatePreview()"><span data-i18n="tab">Tab</span></label>
+              <label class="radio-row"><input type="radio" name="sep-td" value="comma" onchange="updatePreview()"><span
+                  data-i18n="comma">Comma</span></label>
+              <label class="radio-row"><input type="radio" name="sep-td" value="custom" onchange="updatePreview()"><span
+                  data-i18n="custom">Custom:</span><input class="custom-input" id="custom-td" placeholder="e.g. |"
+                  oninput="updatePreview()"></label>
+            </div>
+          </div>
+          <div class="sep-group">
+            <div class="sep-label" data-i18n="betweenCards">Between Cards</div>
+            <div class="radio-group">
+              <label class="radio-row"><input type="radio" name="sep-card" value="newline" checked
+                  onchange="updatePreview()"><span data-i18n="newLine">New Line</span></label>
+              <label class="radio-row"><input type="radio" name="sep-card" value="semicolon"
+                  onchange="updatePreview()"><span data-i18n="semicolon">Semicolon</span></label>
+              <label class="radio-row"><input type="radio" name="sep-card" value="custom"
+                  onchange="updatePreview()"><span data-i18n="custom">Custom:</span><input class="custom-input"
+                  id="custom-card" placeholder="e.g. //" oninput="updatePreview()"></label>
+            </div>
+          </div>
+        </div>
+        <div class="preview-section">
+          <div class="preview-label"><span data-i18n="preview">Preview</span> <span class="preview-count"
+              id="preview-count">0</span> <span data-i18n="cards">cards</span></div>
+          <div class="preview-items" id="preview-items">
+            <div class="preview-empty" data-i18n="nothingPreview">Nothing to preview yet.</div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="importTerms()" data-i18n="importAll">Import All</button>
+          <button class="btn btn-ghost" onclick="closeModal('add')" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRM -->
+  <div class="modal-backdrop" id="modal-delete">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="deleteSetQuestion">Delete Set?</div>
+        <button class="close-btn" onclick="closeModal('delete')">✕</button>
+      </div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:1.5rem"><span data-i18n="deleteSetWarningBefore">This
+          will permanently delete</span> <strong id="del-set-name" style="color:var(--text)"></strong> <span
+          data-i18n="deleteSetWarningAfter">and all its terms.</span></p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-danger" onclick="confirmDelete()" data-i18n="deleteSet">Delete Set</button>
+        <button class="btn btn-ghost" onclick="closeModal('delete')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RENAME FOLDER -->
+  <div class="modal-backdrop" id="modal-rename-folder">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="renameFolder">Rename Folder</div>
+        <button class="close-btn" onclick="closeModal('rename-folder')">✕</button>
+      </div>
+      <label class="form-label" data-i18n="folderName">Folder name</label>
+      <input class="form-input" id="rename-folder-input" placeholder="Folder name"
+        data-i18n-placeholder="folderNamePlaceholder" style="width:100%;margin-bottom:1.25rem">
+      <div style="display:flex;gap:10px;margin-top:0.5rem">
+        <button class="btn btn-primary" onclick="saveRenameFolder()" data-i18n="save">Save</button>
+        <button class="btn btn-ghost" onclick="closeModal('rename-folder')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE FOLDER CONFIRM -->
+  <div class="modal-backdrop" id="modal-delete-folder">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="deleteFolderQuestion">Delete Folder?</div>
+        <button class="close-btn" onclick="closeModal('delete-folder')">✕</button>
+      </div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:1.5rem"><span data-i18n="deleteFolderWarning">This
+          will permanently delete the folder</span> <strong id="del-folder-name" style="color:var(--text)"></strong>.
+        <span data-i18n="deleteFolderSetsNote">Sets inside will be moved out, not deleted.</span>
+      </p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-danger" onclick="confirmDeleteFolder()" data-i18n="deleteFolder">Delete Folder</button>
+        <button class="btn btn-ghost" onclick="closeModal('delete-folder')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/app/app.js?v=20260513-09"></script>
+  <script>
+    function toggleLoginTheme() {
+      const isLight = document.body.classList.contains('theme-light');
+      if (typeof updateAppSetting === 'function') {
+        updateAppSetting('theme', isLight ? 'dark' : 'light');
+      } else {
+        if (isLight) {
+          document.body.classList.remove('theme-light');
+          localStorage.setItem('ws_theme', 'dark');
+        } else {
+          document.body.classList.add('theme-light');
+          localStorage.setItem('ws_theme', 'light');
+        }
+      }
+    }
+  </script>
+  <script>
+    function spawnFirework() {
+      if (!document.body.classList.contains('login-page')) return;
+      const container = document.createElement('div');
+      container.className = 'fw-container';
+      
+      const startX = Math.random() * window.innerWidth;
+      const targetY = Math.random() * (window.innerHeight * 0.5) + window.innerHeight * 0.1; 
+      
+      container.style.left = startX + 'px';
+      container.style.top = window.innerHeight + 'px';
+      container.style.setProperty('--target-y', (targetY - window.innerHeight) + 'px');
+
+      const colors = ['#ff4b4b', '#4bff82', '#4b9fff', '#ffea4b', '#ff4be8', '#4bffff', '#ffffff'];
+      const isMulti = Math.random() > 0.5;
+      const fwColor = colors[Math.floor(Math.random() * colors.length)];
+
+      const launch = document.createElement('div');
+      launch.className = 'fw-launch';
+      launch.style.backgroundColor = fwColor;
+      container.appendChild(launch);
+
+      const particles = document.createElement('div');
+      particles.className = 'fw-particles';
+      
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'fw-particle';
+        const color = isMulti ? colors[Math.floor(Math.random() * colors.length)] : fwColor;
+        p.style.backgroundColor = color;
+        p.style.boxShadow = `0 0 6px ${color}, 0 0 10px ${color}`;
+        
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 120 + 40;
+        p.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+        p.style.setProperty('--ty', (Math.sin(angle) * velocity + 60) + 'px'); 
+        particles.appendChild(p);
+      }
+      container.appendChild(particles);
+      document.body.appendChild(container);
+      
+      setTimeout(() => container.remove(), 2500);
+    }
+
+    if (document.body.classList.contains('login-page')) {
+      setInterval(() => {
+        if (Math.random() > 0.4) spawnFirework(); 
+      }, 1000);
+    }
+  </script>
+</body>
+
+</html>
